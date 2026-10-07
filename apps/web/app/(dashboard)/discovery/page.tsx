@@ -9,16 +9,16 @@ export const dynamic = 'force-dynamic';
 
 export default async function DiscoveryPage() {
   const postings = await listJobPostings();
+  // Postings that were applied to or skipped live on the applications board (or nowhere); this page only
+  // shows the ones still waiting for a decision.
   const openPostings = postings.filter((p) => p.status === 'new' || p.status === 'reviewed' || p.status === 'matched');
-  const closedPostings = postings.filter((p) => p.status === 'applied' || p.status === 'skipped');
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold">发现职位</h1>
         <p className="text-sm text-muted-foreground">
-          Agent 搜索阶段发现、尚未决定投递的职位。这里现在是空的——等 agentic loop 接入 MCP 的{' '}
-          <code className="rounded bg-muted px-1">log_job_posting</code> 工具后会自动出现。
+          Agent 搜索阶段发现、尚未决定投递的职位。转为投递或跳过之后，职位会离开这里，转为投递的在投递看板里继续跟进。
         </p>
       </div>
 
@@ -74,25 +74,6 @@ export default async function DiscoveryPage() {
           ))
         )}
       </div>
-
-      {closedPostings.length > 0 ? (
-        <div>
-          <h2 className="mb-2 text-sm font-medium text-muted-foreground">已处理</h2>
-          <div className="space-y-2">
-            {closedPostings.map((posting) => (
-              <div
-                key={posting.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-md border px-4 py-2 text-sm"
-              >
-                <span className="min-w-0">
-                  {posting.title} · {posting.company}
-                </span>
-                <Badge variant="outline">{JOB_POSTING_STATUS_LABELS[posting.status]}</Badge>
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : null}
     </div>
   );
 }
