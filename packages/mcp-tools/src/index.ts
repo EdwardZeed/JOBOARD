@@ -56,14 +56,22 @@ export function createMcpServer(db: JoboardClient): McpServer {
     'list_applications',
     {
       title: 'List job applications',
-      description: 'List tracked job applications, optionally filtered by status.',
+      description:
+        'List tracked job applications, newest first, optionally filtered by status. Page with offset: ' +
+        'fewer rows than limit means the last page.',
       inputSchema: {
         status: z.enum(APPLICATION_STATUSES).optional(),
         limit: z.number().int().positive().max(200).default(50),
+        offset: z.number().int().min(0).default(0),
       },
     },
-    async ({ status, limit }) => {
-      let query = db.from('applications').select('*').order('created_at', { ascending: false }).limit(limit);
+    async ({ status, limit, offset }) => {
+      let query = db
+        .from('applications')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .order('id')
+        .range(offset, offset + limit - 1);
       if (status) query = query.eq('status', status);
       const { data, error } = await query;
       if (error) return errorResult(error.message);
