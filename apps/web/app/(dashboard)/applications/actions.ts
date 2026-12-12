@@ -13,6 +13,13 @@ function optionalString(formData: FormData, key: string): string | null {
   return value.trim();
 }
 
+// Stored links are rendered as <a href>, so only http(s) gets saved.
+function optionalWebUrl(formData: FormData, key: string): string | null {
+  const value = optionalString(formData, key);
+  if (value !== null && !/^https?:\/\//i.test(value)) throw new Error('链接必须以 http:// 或 https:// 开头');
+  return value;
+}
+
 function optionalNumber(formData: FormData, key: string): number | null {
   const value = optionalString(formData, key);
   if (value === null) return null;
@@ -31,7 +38,7 @@ function parseTechStack(formData: FormData): string[] {
 
 export async function createApplicationFromUrl(formData: FormData) {
   await requireSession();
-  const url = String(formData.get('job_url') ?? '').trim();
+  const url = optionalWebUrl(formData, 'job_url');
   if (!url) throw new Error('请输入职位链接');
 
   const status = (optionalString(formData, 'status') as ApplicationStatus | null) ?? 'applied';
@@ -89,7 +96,7 @@ export async function createApplication(formData: FormData) {
     .insert({
       company,
       position,
-      job_url: optionalString(formData, 'job_url'),
+      job_url: optionalWebUrl(formData, 'job_url'),
       source: optionalString(formData, 'source'),
       location: optionalString(formData, 'location'),
       remote_type: optionalString(formData, 'remote_type') as RemoteType | null,
@@ -158,7 +165,7 @@ export async function updateApplicationDetails(formData: FormData) {
   const patch: ApplicationUpdate = {
     company: String(formData.get('company') ?? '').trim() || undefined,
     position: String(formData.get('position') ?? '').trim() || undefined,
-    job_url: optionalString(formData, 'job_url'),
+    job_url: optionalWebUrl(formData, 'job_url'),
     source: optionalString(formData, 'source'),
     location: optionalString(formData, 'location'),
     remote_type: optionalString(formData, 'remote_type') as RemoteType | null,

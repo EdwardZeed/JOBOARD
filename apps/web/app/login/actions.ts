@@ -8,7 +8,9 @@ import { createSessionToken, requireEnv, safeEqual, SESSION_COOKIE, SESSION_TTL_
 function safeReturnPath(from: string): string {
   const base = 'http://joboard.invalid';
   const target = new URL(from || '/', base);
-  return target.origin === base ? `${target.pathname}${target.search}` : '/';
+  const path = `${target.pathname}${target.search}`;
+  // "/.//evil.com" stays on base but normalizes to "//evil.com", which a browser reads as another host.
+  return target.origin === base && !path.startsWith('//') ? path : '/';
 }
 
 export async function login(formData: FormData) {

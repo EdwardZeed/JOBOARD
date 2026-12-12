@@ -109,7 +109,7 @@ export default async function ApplicationDetailPage({
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="job_url">职位链接</Label>
-                  <Input id="job_url" name="job_url" defaultValue={application.job_url ?? ''} />
+                  <Input id="job_url" name="job_url" type="url" defaultValue={application.job_url ?? ''} />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="tech_stack">技术栈（逗号分隔）</Label>

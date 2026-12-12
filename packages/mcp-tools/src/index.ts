@@ -15,12 +15,16 @@ const AGENT_RUN_STAGES = ['think', 'search', 'match', 'apply', 'update_status', 
 const AGENT_RUN_STATUSES = ['running', 'success', 'error'] as const;
 const JOB_POSTING_STATUSES = ['new', 'reviewed', 'matched', 'applied', 'skipped'] as const;
 
+// Stored links are rendered as <a href>, so schemes like javascript: and data: are refused.
+const webUrl = z.url({ protocol: /^https?$/ });
+const contactUrl = z.url({ protocol: /^(https?|mailto|tel)$/ });
+
 // Mirrors ResumeDocument in @joboard/db — kept as a literal zod shape (rather
 // than z.custom<ResumeDocument>()) so the MCP tool's inputSchema is a real,
 // introspectable JSON Schema the calling agent can see.
 const resumeDocumentSchema = z.object({
   name: z.string().min(1),
-  contact: z.array(z.object({ label: z.string(), value: z.string(), href: z.string().optional() })),
+  contact: z.array(z.object({ label: z.string(), value: z.string(), href: contactUrl.optional() })),
   skills: z.array(z.object({ category: z.string(), items: z.array(z.string()) })),
   experience: z.array(
     z.object({
@@ -30,7 +34,7 @@ const resumeDocumentSchema = z.object({
       bullets: z.array(z.string()),
     })
   ),
-  projects: z.array(z.object({ title: z.string(), link: z.string().optional(), description: z.string() })),
+  projects: z.array(z.object({ title: z.string(), link: webUrl.optional(), description: z.string() })),
   education: z.array(z.object({ dates: z.string(), institution: z.string(), detail: z.string() })),
 });
 
@@ -106,7 +110,7 @@ export function createMcpServer(db: JoboardClient): McpServer {
       inputSchema: {
         company: z.string().min(1),
         position: z.string().min(1),
-        job_url: z.string().url().optional(),
+        job_url: webUrl.optional(),
         source: z.string().optional(),
         location: z.string().optional(),
         remote_type: z.enum(['onsite', 'hybrid', 'remote']).optional(),
@@ -205,7 +209,7 @@ export function createMcpServer(db: JoboardClient): McpServer {
       inputSchema: {
         title: z.string().min(1),
         company: z.string().min(1),
-        url: z.string().url().optional(),
+        url: webUrl.optional(),
         description: z.string().optional(),
         tech_stack: z.array(z.string()).default([]),
         source: z.string().optional(),
