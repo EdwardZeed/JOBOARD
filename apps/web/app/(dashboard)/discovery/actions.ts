@@ -2,9 +2,11 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { requireSession } from '@/lib/auth';
 import { db } from '@/lib/data';
 
 export async function convertPostingToApplication(formData: FormData) {
+  await requireSession();
   const postingId = String(formData.get('posting_id') ?? '');
   if (!postingId) throw new Error('缺少职位 id');
 
@@ -51,6 +53,7 @@ export async function convertPostingToApplication(formData: FormData) {
 }
 
 export async function skipPosting(formData: FormData) {
+  await requireSession();
   const postingId = String(formData.get('posting_id') ?? '');
   if (!postingId) throw new Error('缺少职位 id');
 

@@ -42,10 +42,8 @@ cp .env.example apps/mcp-server/.env
 
 分别填好 `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY`（第 1 步拿到的值）。
 
-> dashboard 目前没有登录墙——任何能访问这个 URL 的人都能看到数据。service-role key 只用在服务端
-> （Server Component / Server Action），浏览器端不会接触到它，Supabase 那边也锁了 RLS，所以暴露面
-> 仅限于 dashboard 页面本身展示的内容。部署到 Vercel 前想清楚这份数据能不能公开；需要的话可以用
-> Vercel 自带的 [Password Protection](https://vercel.com/docs/deployment-protection) 或者重新加一层登录。
+> dashboard 需要登录：在 `apps/web/.env.local` 和 Vercel 里设置 `DASHBOARD_PASSWORD`、`SESSION_SECRET`，
+> 缺任何一个页面都会拒绝访问。`/api/mcp` 不走网页登录，单独用 `MCP_AUTH_TOKEN` 鉴权。
 
 ## 3. 安装依赖
 
@@ -130,7 +128,8 @@ npm run start -w apps/mcp-server
 1. 把这个仓库连到 Vercel。
 2. Project Settings → General → Root Directory 设成 `apps/web`（Vercel 会自动识别出这是
    npm workspaces monorepo，从仓库根目录跑 `npm install`，再在 `apps/web` 里跑 `next build`）。
-3. Environment Variables 里加上 `SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`（和 `apps/web/.env.local` 一样）。
+3. Environment Variables 里加上 `SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY`、`DASHBOARD_PASSWORD`、
+   `SESSION_SECRET`、`MCP_AUTH_TOKEN`（和 `apps/web/.env.local` 一样）。
 4. Deploy。MCP server 不部署到 Vercel——它只在你本地（或者以后 loop 跑的地方）运行。
 
 ## 这次做了什么、没做什么

@@ -4,6 +4,17 @@ import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { SidebarNav } from './sidebar-nav';
 import { Button } from './ui/button';
+import { logout } from '@/app/login/actions';
+
+function LogoutButton() {
+  return (
+    <form action={logout} className="mt-auto">
+      <Button type="submit" variant="ghost" size="sm" className="w-full justify-start text-muted-foreground">
+        退出登录
+      </Button>
+    </form>
+  );
+}
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -35,6 +46,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             <div onClick={() => setOpen(false)}>
               <SidebarNav />
             </div>
+            <LogoutButton />
           </aside>
         </div>
       ) : null}
@@ -42,6 +54,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       <aside className="hidden w-56 shrink-0 border-r bg-muted/20 p-4 md:flex md:flex-col">
         <div className="mb-6 px-3 text-lg font-semibold">Joboard</div>
         <SidebarNav />
+        <LogoutButton />
       </aside>
 
       <main className="min-w-0 flex-1 overflow-x-hidden p-4 md:p-8">{children}</main>

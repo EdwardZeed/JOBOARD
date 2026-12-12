@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { requireSession } from '@/lib/auth';
 import { db } from '@/lib/data';
 import { fetchJobPosting, guessSourceFromUrl, normalizeJobUrl } from '@/lib/job-scraper';
 import type { ApplicationStatus, ApplicationUpdate, RemoteType } from '@joboard/db';
@@ -29,6 +30,7 @@ function parseTechStack(formData: FormData): string[] {
 }
 
 export async function createApplicationFromUrl(formData: FormData) {
+  await requireSession();
   const url = String(formData.get('job_url') ?? '').trim();
   if (!url) throw new Error('请输入职位链接');
 
@@ -73,6 +75,7 @@ export async function createApplicationFromUrl(formData: FormData) {
 }
 
 export async function createApplication(formData: FormData) {
+  await requireSession();
   const company = String(formData.get('company') ?? '').trim();
   const position = String(formData.get('position') ?? '').trim();
   if (!company || !position) {
@@ -113,6 +116,7 @@ export async function createApplication(formData: FormData) {
 }
 
 export async function updateApplicationStatus(formData: FormData) {
+  await requireSession();
   const id = String(formData.get('id') ?? '');
   const status = formData.get('status') as ApplicationStatus | null;
   const note = optionalString(formData, 'note');
@@ -147,6 +151,7 @@ export async function updateApplicationStatus(formData: FormData) {
 }
 
 export async function updateApplicationDetails(formData: FormData) {
+  await requireSession();
   const id = String(formData.get('id') ?? '');
   if (!id) throw new Error('缺少 id');
 
@@ -173,6 +178,7 @@ export async function updateApplicationDetails(formData: FormData) {
 }
 
 export async function addApplicationNote(formData: FormData) {
+  await requireSession();
   const id = String(formData.get('id') ?? '');
   const detail = optionalString(formData, 'detail');
   if (!id || !detail) throw new Error('缺少必要参数');

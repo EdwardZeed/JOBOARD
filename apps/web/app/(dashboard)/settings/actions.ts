@@ -1,9 +1,11 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { requireSession } from '@/lib/auth';
 import { db } from '@/lib/data';
 
 export async function updateSearchPreferences(formData: FormData) {
+  await requireSession();
   const locationTiersRaw = String(formData.get('location_tiers') ?? '');
   const location_tiers = locationTiersRaw
     .split('\n')
@@ -42,6 +44,7 @@ export async function updateSearchPreferences(formData: FormData) {
 }
 
 export async function updateApplicantProfile(formData: FormData) {
+  await requireSession();
   const { data: current, error: fetchError } = await db
     .from('applicant_profile')
     .select('facts, confirmed_fields')

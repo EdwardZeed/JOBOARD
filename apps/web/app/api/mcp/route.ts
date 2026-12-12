@@ -1,22 +1,19 @@
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { createServiceClient } from '@joboard/db';
 import { createMcpServer } from '@joboard/mcp-tools';
+import { requireEnv, safeEqual } from '@/lib/session';
 
 export const runtime = 'nodejs';
 
 // Network-reachable MCP endpoint for the cloud-scheduled agentic loop (it
 // can't reach the local stdio server in apps/mcp-server). Same tool set,
 // served over the MCP Streamable HTTP transport. Bearer-token gated — this
-// is independent of any future dashboard login: that protects browser
-// sessions, this protects machine-to-machine calls, and both are needed.
+// is independent of the dashboard login: that protects browser sessions,
+// this protects machine-to-machine calls, and both are needed.
 function isAuthorized(request: Request): boolean {
-  const token = process.env.MCP_AUTH_TOKEN;
-  if (!token) {
-    throw new Error('MCP_AUTH_TOKEN is not set — refusing to serve the MCP endpoint unauthenticated.');
-  }
-  const authHeader = request.headers.get('authorization') ?? '';
-  const [scheme, presented] = authHeader.split(' ');
-  return scheme === 'Bearer' && presented === token;
+  const token = requireEnv('MCP_AUTH_TOKEN');
+  const [scheme, presented] = (request.headers.get('authorization') ?? '').split(' ');
+  return scheme === 'Bearer' && safeEqual(presented ?? '', token);
 }
 
 function unauthorized(): Response {
